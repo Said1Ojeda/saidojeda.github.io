@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Árbol Binario Interactivo</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        canvas {
+            border: 1px solid #e5e7eb;
+            background-color: #f9fafb;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans">
+    <div class="container mx-auto p-6 max-w-4xl">
+        <h1 class="text-3xl font-bold text-center text-gray-800 mb-6">Árbol Binario Interactivo</h1>
+        
+        <!-- Controles -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+            <!-- Formulario para insertar -->
+            <div class="bg-white p-4 rounded-lg shadow-md">
+                <h2 class="text-xl font-semibold text-gray-700 mb-4">Insertar Valor</h2>
+                <div class="flex space-x-2">
+                    <input id="insert-value" type="number" class="w-full p-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Ingresa un número">
+                    <button onclick="insertNode()" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600">Insertar</button>
+                </div>
+                <p id="insert-message" class="mt-2 text-sm text-green-600 hidden"></p>
+            </div>
+            
+            <!-- Formulario para buscar -->
+            <div class="bg-white p-4 rounded-lg shadow-md">
+                <h2 class="text-xl font-semibold text-gray-700 mb-4">Buscar Valor</h2>
+                <div class="flex space-x-2">
+                    <input id="search-value" type="number" class="w-full p-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Ingresa un número">
+                    <button onclick="searchNode()" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600">Buscar</button>
+                </div>
+                <p id="search-message" class="mt-2 text-sm text-green-600 hidden"></p>
+            </div>
+        </div>
+        
+        <!-- Botones para recorridos -->
+        <div class="flex justify-center space-x-4 mb-6">
+            <button onclick="displayInorder()" class="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600">Recorrido Inorden</button>
+            <button onclick="displayPreorder()" class="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600">Recorrido Preorden</button>
+            <button onclick="displayPostorder()" class="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600">Recorrido Postorden</button>
+        </div>
+        
+        <!-- Área de resultados -->
+        <div id="result" class="bg-white p-4 rounded-lg shadow-md mb-6 hidden">
+            <h2 class="text-xl font-semibold text-gray-700 mb-2">Resultado del Recorrido</h2>
+            <p id="result-text" class="text-gray-600"></p>
+        </div>
+        
+        <!-- Visualización del árbol -->
+        <div class="bg-white p-4 rounded-lg shadow-md">
+            <h2 class="text-xl font-semibold text-gray-700 mb-4">Visualización del Árbol</h2>
+            <canvas id="tree-canvas" width="800" height="400"></canvas>
+        </div>
+    </div>
+
+    <script>
+        // Clase para representar un nodo del árbol
+        class Node {
+            constructor(value) {
+                this.value = value;
+                this.left = null;
+                this.right = null;
+            }
+        }
+
+        // Clase para el árbol binario
+        class BinaryTree {
+            constructor() {
+                this.root = null;
+            }
+
+            // Insertar un nodo
+            insert(value) {
+                const newNode = new Node(value);
+                if (!this.root) {
+                    this.root = newNode;
+                } else {
+                    this._insertRecursive(this.root, newNode);
+                }
+            }
+
+            _insertRecursive(node, newNode) {
+                if (newNode.value < node.value) {
+                    if (!node.left) {
+                        node.left = newNode;
+                    } else {
+                        this._insertRecursive(node.left, newNode);
+                    }
+                } else {
+                    if (!node.right) {
+                        node.right = newNode;
+                    } else {
+                        this._insertRecursive(node.right, newNode);
+                    }
+                }
+            }
+
+            // Buscar un valor
+            search(value) {
+                return this._searchRecursive(this.root, value);
+            }
+
+            _searchRecursive(node, value) {
+                if (!node || node.value === value) {
+                    return !!node;
+                }
+                if (value < node.value) {
+                    return this._searchRecursive(node.left, value);
+                }
+                return this._searchRecursive(node.right, value);
+            }
+
+            // Recorridos
+            inorder() {
+                const result = [];
+                this._inorderRecursive(this.root, result);
+                return result;
+            }
+
+            _inorderRecursive(node, result) {
+                if (node) {
+                    this._inorderRecursive(node.left, result);
+                    result.push(node.value);
+                    this._inorderRecursive(node.right, result);
+                }
+            }
+
+            preorder() {
+                const result = [];
+                this._preorderRecursive(this.root, result);
+                return result;
+            }
+
+            _preorderRecursive(node, result) {
+                if (node) {
+                    result.push(node.value);
+                    this._preorderRecursive(node.left, result);
+                    this._preorderRecursive(node.right, result);
+                }
+            }
+
+            postorder() {
+                const result = [];
+                this._postorderRecursive(this.root, result);
+                return result;
+            }
+
+            _postorderRecursive(node, result) {
+                if (node) {
+                    this._postorderRecursive(node.left, result);
+                    this._postorderRecursive(node.right, result);
+                    result.push(node.value);
+                }
+            }
+        }
+
+        // Inicializar el árbol y el canvas
+        const tree = new BinaryTree();
+        const canvas = document.getElementById('tree-canvas');
+        const ctx = canvas.getContext('2d');
+
+        // Función para dibujar el árbol
+        function drawTree() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (tree.root) {
+                drawNode(tree.root, canvas.width / 2, 30, canvas.width / 4, 50);
+            }
+        }
+
+        function drawNode(node, x, y, offsetX, levelHeight) {
+            if (!node) return;
+
+            // Dibujar nodo
+            ctx.beginPath();
+            ctx.arc(x, y, 20, 0, 2 * Math.PI);
+            ctx.fillStyle = '#3b82f6';
+            ctx.fill();
+            ctx.strokeStyle = '#1f2937';
+            ctx.stroke();
+            ctx.fillStyle = '#fff';
+            ctx.font = '14px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(node.value, x, y);
+
+            // Dibujar conexiones y nodos hijos
+            if (node.left) {
+                const leftX = x - offsetX;
+                const leftY = y + levelHeight;
+                ctx.beginPath();
+                ctx.moveTo(x, y + 20);
+                ctx.lineTo(leftX, leftY - 20);
+                ctx.stroke();
+                drawNode(node.left, leftX, leftY, offsetX / 2, levelHeight);
+            }
+            if (node.right) {
+                const rightX = x + offsetX;
+                const rightY = y + levelHeight;
+                ctx.beginPath();
+                ctx.moveTo(x, y + 20);
+                ctx.lineTo(rightX, rightY - 20);
+                ctx.stroke();
+                drawNode(node.right, rightX, rightY, offsetX / 2, levelHeight);
+            }
+        }
+
+        // Funciones de interacción
+        function insertNode() {
+            const input = document.getElementById('insert-value');
+            const message = document.getElementById('insert-message');
+            const value = parseInt(input.value);
+
+            if (isNaN(value)) {
+                message.textContent = 'Por favor, ingresa un número válido.';
+                message.classList.remove('text-green-600', 'hidden');
+                message.classList.add('text-red-600');
+                return;
+            }
+
+            tree.insert(value);
+            message.textContent = `Valor ${value} insertado.`;
+            message.classList.remove('text-red-600', 'hidden');
+            message.classList.add('text-green-600');
+            input.value = '';
+            drawTree();
+        }
+
+        function searchNode() {
+            const input = document.getElementById('search-value');
+            const message = document.getElementById('search-message');
+            const value = parseInt(input.value);
+
+            if (isNaN(value)) {
+                message.textContent = 'Por favor, ingresa un número válido.';
+                message.classList.remove('text-green-600', 'hidden');
+                message.classList.add('text-red-600');
+                return;
+            }
+
+            if (tree.search(value)) {
+                message.textContent = `El valor ${value} está en el árbol.`;
+                message.classList.remove('text-red-600', 'hidden');
+                message.classList.add('text-green-600');
+            } else {
+                message.textContent = `El valor ${value} no está en el árbol.`;
+                message.classList.remove('text-green-600', 'hidden');
+                message.classList.add('text-red-600');
+            }
+            input.value = '';
+        }
+
+        function displayInorder() {
+            const result = tree.inorder();
+            showResult(`Recorrido Inorden: ${result.join(', ')}`);
+        }
+
+        function displayPreorder() {
+            const result = tree.preorder();
+            showResult(`Recorrido Preorden: ${result.join(', ')}`);
+        }
+
+        function displayPostorder() {
+            const result = tree.postorder();
+            showResult(`Recorrido Postorden: ${result.join(', ')}`);
+        }
+
+        function showResult(text) {
+            const resultDiv = document.getElementById('result');
+            const resultText = document.getElementById('result-text');
+            resultText.textContent = text;
+            resultDiv.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
